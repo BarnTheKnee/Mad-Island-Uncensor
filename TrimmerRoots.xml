@@ -1,5 +1,0 @@
-<linker>
-  <assembly fullname="MIUncensor">
-    <resource name="MIUncensor.classdata.tpk" action="keep" />
-  </assembly>
-</linker>
