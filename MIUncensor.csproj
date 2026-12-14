@@ -3,27 +3,38 @@
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFramework>net8.0</TargetFramework>
-    <PublishSingleFile>true</PublishSingleFile>
+    <SelfContained>true</SelfContained>
     
+    <!-- Single-file & native library bundling -->
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    
+    <!-- Trimming & size optimization -->
     <PublishTrimmed>true</PublishTrimmed>
     <TrimMode>link</TrimMode>
     <IsTrimmable>true</IsTrimmable>
-    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
-    
     <InvariantGlobalization>true</InvariantGlobalization>
     <UseSystemResourceKeys>true</UseSystemResourceKeys>
     <DebuggerSupport>false</DebuggerSupport>
+        
     <ApplicationIcon>mosaic.ico</ApplicationIcon>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <!-- Suppress .pdb symbol file generation in Release -->
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="AssetsTools.NET" Version="3.0.4" />
-    
+    <PackageReference Include="AssetsTools.NET" Version="3.0.6" />
     <EmbeddedResource Include="classdata.tpk" />
   </ItemGroup>
-
-  <ItemGroup>
-    <TrimmerRootDescriptor Include="TrimmerRoots.xml" Condition="Exists('TrimmerRoots.xml')" />
-  </ItemGroup>
-
+  
+  <Target Name="DownloadClassData" BeforeTargets="BeforeBuild" Condition="!Exists('classdata.tpk')">
+    <DownloadFile 
+      SourceUrl="https://raw.githubusercontent.com/nesrak1/UABEA/master/ReleaseFiles/classdata.tpk"
+      DestinationFolder="$(MSBuildProjectDirectory)" 
+      DestinationFileName="classdata.tpk" />
+  </Target>
 </Project>
