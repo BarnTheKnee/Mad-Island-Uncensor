@@ -1,0 +1,65 @@
+name: Build and Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write      # Required to create the GitHub Release and upload assets
+  id-token: write      # Required for GitHub Artifact Attestations
+  attestations: write  # Required to generate build provenance attestation
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - rid: win-x64
+            ext: .exe
+          - rid: linux-x64
+            ext: ''
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore -r ${{ matrix.rid }}
+
+      - name: Publish single-file executable
+        run: |
+          dotnet publish -c Release -r ${{ matrix.rid }} --no-restore -o ./publish-${{ matrix.rid }}
+
+      - name: Print SHA-256 hashes for transparency
+        shell: bash
+        run: |
+          echo "classdata.tpk SHA-256: $(sha256sum ./classdata.tpk | awk '{print $1}')"
+          BIN_PATH="./publish-${{ matrix.rid }}/MIUncensor${{ matrix.ext }}"
+          echo "$(basename "$BIN_PATH") SHA-256: $(sha256sum "$BIN_PATH" | awk '{print $1}')"
+
+      - name: Zip executable
+        shell: bash
+        run: |
+          BIN_PATH="./publish-${{ matrix.rid }}/MIUncensor${{ matrix.ext }}"
+          ZIP_NAME="MIUncensor-${{ matrix.rid }}.zip"
+          zip -j "./$ZIP_NAME" "$BIN_PATH"
+          echo "ZIP_NAME=$ZIP_NAME" >> "$GITHUB_ENV"
+
+      - name: Generate build provenance attestation
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: './${{ env.ZIP_NAME }}'
+
+      - name: Create or append to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: './${{ env.ZIP_NAME }}'
+          body_path: './Releases/{{ github.ref_name }}.md'

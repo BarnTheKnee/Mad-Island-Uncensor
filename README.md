@@ -1,9 +1,9 @@
 # Mad Island Uncensor
-<img width="488" height="322" alt="WindowsTerminal_h70b4NfQJf" src="https://github.com/user-attachments/assets/ce45bf98-d3e3-447e-bf25-8ca859dcc34c" />
+<img width="609" height="350" alt="WindowsTerminal_ScMXK1NYNr" src="https://github.com/user-attachments/assets/a6f29807-16de-4aa7-8197-e1aa2f2b1e9c" />
 
 
 ## :inbox_tray: Download
-Get the latest version in [releases](https://github.com/BarnTheKnee/Mad-Island-Uncensor/releases)
+Get the latest version in [releases](https://github.com/BarnTheKnee/Mad-Island-Uncensor/releases/latest)
   
 ## :hammer_and_wrench: Installation and Use
 ### Windows
@@ -11,27 +11,16 @@ Get the latest version in [releases](https://github.com/BarnTheKnee/Mad-Island-U
 1. Download and extract the .zip file into your game's main folder.
 2. Run the executable.
 
-### Linux / SteamOS
+### Linux
 > [!WARNING]
-> If the binary and the folders have the right permissions, the command line installation should work fine.  
-> But I don't know if the double-click installation without command line will work in every case.  
-> Use at your own risk.
-
-> [!NOTE]
-> The Linux/SteamOS version creates a backup by default. Both the original and backup files are located in the "Mad Island_Data" folder.
+> If you execute the binary in a GUI, it will work but you won't see the output and you won't know when it's finished.
+> It's recommended to run it from the terminal.
 
 1. Download and extract the .zip file into the game's main folder.
 2. Open a terminal in that directory and run the following command:
 ```text
 chmod +x ./MIUncensor && ./MIUncensor
 ```
-
-If you don't want to use the command line:
-1. Switch your SteamOS to Desktop Mode.
-2. Download and extract the .zip file into the game's main folder.
-3. Select MIUncensor and MIUncensor.desktop, Right-click on them and select Properties (You may need to do this one by one).  
-4. Go to the Permissions tab and check "Is Executable". Close the window. <img width="636" height="450" alt="image" src="https://github.com/user-attachments/assets/e356e3aa-60dd-408d-905d-59c3dd9b4686" />
-5. Double-click the MIUncensor.desktop file to run it (choose "Execute" if prompted).
 
 
 ## :information_source: What the patch does
@@ -46,8 +35,6 @@ If you don't want to use the command line:
     Usage: MIUncensor.exe [options]
     Options:
     -b, --backup    Creates a backup of the asset bundles.
-                    Note: Backup creation is enabled by default in the Linux version.
-                          Use -b or --no-backup to skip backup creation in Linux.
     -c [type]       Sets the compression type for output bundles.
                     Using -c without a type disables compression.
                     Available types: lz4fast (default), lz4, lzma.
@@ -60,8 +47,8 @@ If you don't want to use the command line:
                     Note: This option does not significantly reduce RAM usage
                           The highest memory consumption occurs during the final save phase. 
                           It is also slower and requires extra disk space.  
-    -h, --help      Displays the help message.
+    -h, --help      Displays this help message.
 
 ## :package: Dependencies
 [AssetsTools.NET](https://github.com/nesrak1/AssetsTools.NET)  
-[classdata.tpk](https://github.com/SeriousCache/UABE/blob/master/classdata.tpk)
+[classdata.tpk](https://github.com/nesrak1/UABEA/blob/master/ReleaseFiles/classdata.tpk)
