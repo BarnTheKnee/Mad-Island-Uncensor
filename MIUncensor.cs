@@ -12,6 +12,7 @@ namespace MIUncensor
         {
             Stopwatch sw = new();
             sw.Start();
+            DateTime newVersionCutoffDate = new DateTime(2026, 12, 22);
             string[] keywords = ["MosaicField"];
             string noneBatPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Mad Island_Data", "StreamingAssets", "XML", "none.bat");
             string unityPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Mad Island_Data", "data.unity3d");
@@ -19,12 +20,14 @@ namespace MIUncensor
             // Default arguments
             bool backup = false;
             bool createNoneBat = true;
+            bool patchUnity = false;
             bool patchDLC = false;
             bool elapsedTime = false;
             bool unPack = false;
             CompressionType compType = CompressionType.LZ4Fast;
             // Parse command-line arguments
             if (args.Contains("-b") || args.Contains("--backup")) backup = !backup;
+            if (args.Contains("-f") || args.Contains("--force")) patchUnity = !patchUnity;
             if (args.Contains("-d") || args.Contains("--dlc")) patchDLC = !patchDLC;
             if (args.Contains("-e") || args.Contains("--empty")) createNoneBat = !createNoneBat;
             if (args.Contains("-t") || args.Contains("--time")) elapsedTime = !elapsedTime;
@@ -68,8 +71,9 @@ namespace MIUncensor
                 }
             }
             Log();
-            Log("Mad Island Uncensor v1.1.3");
+            Log("Mad Island Uncensor v1.1.4");
             Log();
+            
             if (createNoneBat)
             {
                 // Create an empty none.bat file
@@ -77,10 +81,23 @@ namespace MIUncensor
                 CreateEmptyNoneBat(noneBatPath);
             }
             Log();
-            Log($"Modifying game assets");
-            // Execute the main patching workflow on the asset bundle
-            if (PatchUnityBundle(unityPath, keywords, compType, unPack, backup))
-                Log($"{Path.GetFileName(unityPath)} successfully patched", 0, LogType.Ok);
+
+            if (!File.Exists(unityPath))
+            {
+                Log($"\'Mad Island_Data\\data.unity3d' doesn't exist. Make sure this tool is in the game's root directory", 0, LogType.Error);
+            }
+            else if (!patchUnity && File.GetLastWriteTime(unityPath) > newVersionCutoffDate)
+            {
+                Log("Game version 0.6.1 or newer", 0, LogType.Skip);
+                Log("Modifying game assets is not needed anymore.", 0, LogType.Skip);
+            }
+            else
+            {
+                Log("Modifying game assets");
+                if (PatchUnityBundle(unityPath, keywords, compType, unPack, backup))
+                    Log($"{Path.GetFileName(unityPath)} successfully patched", 0, LogType.Ok);
+            }
+            
             if (patchDLC)
             {
                 if (File.Exists(dlcPath))
@@ -119,6 +136,7 @@ namespace MIUncensor
             Log("  -c [type]        Sets the compression type for output bundles.");
             Log("                   Available types: lz4fast (default), lz4, lzma.");
             Log("                   Using -c without a type disables compression.");
+            Log("  -f, --force      Forces to process the data.unity3d bundle.");
             Log("  -d, --dlc        Processes the DLC bundle too.");
             Log("  -e, --empty      Skips creating the empty 'none.bat' file.");
             Log("  -t, --time       Shows the elapsed time.");

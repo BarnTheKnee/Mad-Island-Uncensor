@@ -1,6 +1,8 @@
 # Mad Island Uncensor
-<img width="609" height="350" alt="WindowsTerminal_ScMXK1NYNr" src="https://github.com/user-attachments/assets/a6f29807-16de-4aa7-8197-e1aa2f2b1e9c" />
 
+> [!NOTE]
+> Since v0.6.1 of the game, creating an empty file in 'Mad Island_Data/StreamingAssets/XML/none.bat' uncensors 100% of the game.
+> This tool is not needed anymore. I'm keeping it in case in the future modifying the unity bundle is required again.
 
 ## :inbox_tray: Download
 Get the latest version in [releases](https://github.com/BarnTheKnee/Mad-Island-Uncensor/releases/latest)
@@ -22,13 +24,13 @@ Get the latest version in [releases](https://github.com/BarnTheKnee/Mad-Island-U
 chmod +x ./MIUncensor && ./MIUncensor
 ```
 
-
 ## :information_source: What the patch does
 * Creates an empty file in 'Mad Island_Data/StreamingAssets/XML/none.bat'.
-* Loads the file 'Mad Island_Data/data.unity3d'.
-* Looks for a shaders that contain the text "MosaicField".
-* Replaces all 'val = 15' entries with 'val = 0' in those shaders.
-* Saves and compresses the file.
+* For v0.6.0.17 or older:
+    * Loads the file 'Mad Island_Data/data.unity3d'.
+    * Looks for a shaders that contain the text "MosaicField".
+    * Replaces all 'val = 15' entries with 'val = 0' in those shaders.
+    * Saves and compresses the file.
 
 
 ## Arguments
@@ -38,6 +40,7 @@ chmod +x ./MIUncensor && ./MIUncensor
     -c [type]       Sets the compression type for output bundles.
                     Using -c without a type disables compression.
                     Available types: lz4fast (default), lz4, lzma.
+    -f, --force     Forces to process the data.unity3d bundle.
     -d, --dlc       Processes the DLC bundle as well.
                     Note: Currently not necessary, the empty 'none.bat' already uncensors DLC content.
                           The DLC bundle needs to be unpacked before loading; 
